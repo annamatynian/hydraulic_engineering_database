@@ -1,0 +1,84 @@
+{
+  "document": {
+    "nazev_akce": "Vyhodnocení hydrodynamické zkoušky",
+    "zpracovatel": "Mgr. Barbora Bartoňková",
+    "spolecnost": "PROFIVODA, s.r.o.",
+    "datum": "2025-04",
+    "typ_zpravy": "Vyhodnocení hydrodynamické zkoušky"
+  },
+  "wells": [
+    {
+      "well_id": "Studna na parc. č. 2400/1",
+      "typ_studny": null,
+      "lokalita": "Pozemek na parcele č. 2400/1 v k. ú. Pardubice, okres Pardubice",
+      "hloubka_vrtu_m": 6.99,
+      "hloubka_vrtu_m_quote": "Hloubka studny: 6,99 m",
+      "vystroj_material": null,
+      "vystroj_dimenze_mm": null,
+      "perforace_vypaznice": null,
+      "zhlavi_typ": null,
+      "zhlavi_material": null,
+      "narazena_hladina_m": null,
+      "narazena_hladina_m_quote": null,
+      "ustaljena_hladina_m": 3.82,
+      "ustaljena_hladina_m_quote": "Úroveň hladiny vody před zahájením čerpání činila 3,82 m pod stávajícím povrchem terénu",
+      "doporucena_hloubka_cerpadla_m": null,
+      "doporucena_hloubka_cerpadla_m_quote": null,
+      "yields": {
+        "vydatnost_prumerna_ls": 1.35,
+        "vydatnost_prumerna_ls_quote": "průměrně se čerpalo množství Q 1,35 l/s",
+        "vydatnost_prumerna_m3_den": null,
+        "vydatnost_prumerna_m3_den_quote": null,
+        "vydatnost_max_ls": 3.22,
+        "vydatnost_max_ls_quote": "V rámci čerpací fáze se průtok pohyboval v rozmezí 0,29–3,22 l/s",
+        "vydatnost_max_m3_mes": null,
+        "vydatnost_max_m3_mes_quote": null,
+        "vydatnost_max_m3_rok": null,
+        "vydatnost_max_m3_rok_quote": null
+      },
+      "pump_tests": [
+        {
+          "datum_zkousky": "2025-04-09",
+          "typ_zkousky": "čerpací",
+          "staticka_hladina_m": 3.82,
+          "staticka_hladina_m_quote": "Úroveň hladiny vody před zahájením čerpání činila 3,82 m pod stávajícím povrchem terénu",
+          "snizeni_max_m": 1.13,
+          "snizeni_max_m_quote": "došlo k celkovému snížení hladiny o 1,13 m",
+          "hladina_po_zk_m": null,
+          "hladina_po_zk_m_quote": null,
+          "doba_zkousky_min": null,
+          "doba_zkousky_min_quote": null,
+          "cerpadlo_hloubka_m": null,
+          "cerpadlo_hloubka_m_quote": null,
+          "cerpadlo_prutok_m3_h": null,
+          "cerpadlo_prutok_m3_h_quote": null,
+          "cerpadlo_prutok_ls": 1.35,
+          "cerpadlo_prutok_ls_quote": "průměrně se čerpalo množství Q 1,35 l/s",
+          "hodnoceni": null,
+          "time_series": []
+        },
+        {
+          "datum_zkousky": null,
+          "typ_zkousky": "stoupací",
+          "staticka_hladina_m": 3.82,
+          "staticka_hladina_m_quote": "Úroveň hladiny vody před zahájením čerpání činila 3,82 m pod stávajícím povrchem terénu",
+          "snizeni_max_m": null,
+          "snizeni_max_m_quote": null,
+          "hladina_po_zk_m": 3.92,
+          "hladina_po_zk_m_quote": "hladina po ukončení čerpání vystoupala na úroveň 3,92 m p. t.",
+          "doba_zkousky_min": 90,
+          "doba_zkousky_min_quote": "za dobu 90 minut",
+          "cerpadlo_hloubka_m": null,
+          "cerpadlo_hloubka_m_quote": null,
+          "cerpadlo_prutok_m3_h": null,
+          "cerpadlo_prutok_m3_h_quote": null,
+          "cerpadlo_prutok_ls": null,
+          "cerpadlo_prutok_ls_quote": null,
+          "hodnoceni": null,
+          "time_series": []
+        }
+      ],
+      "geological_profile": []
+    }
+  ]
+}

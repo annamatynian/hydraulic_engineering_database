@@ -1,0 +1,50 @@
+# Dockerfile.base — тяжёлый слой: Docling + PyTorch + системные зависимости
+#
+# Пересобирается РЕДКО — только при изменении requirements.base.txt или этого файла.
+# Итоговый размер: ~5-8 GB (PyTorch + Docling TableFormer модели).
+# Образ: hydrodb-base:latest → ECR
+#
+# WHY python:3.11-slim а не alpine:
+#   Docling требует glibc (musl в alpine не совместим с PyTorch wheels).
+# WHY --no-cache-dir везде:
+#   В Docker каждый слой кешируется. --no-cache-dir уменьшает размер образа
+#   исключая pip-кеш который в контейнере никогда не используется повторно.
+
+FROM python:3.11-slim
+
+# Системные зависимости
+# poppler-utils: pdftoppm, pdfinfo — используется parse_docling.py для рендеринга страниц
+# libgl1: OpenCV зависимость внутри Docling (TableFormer)
+# libglib2.0-0: glib зависимость libGL
+# curl: для healthcheck и отладки
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    poppler-utils \
+    libgl1 \
+    libglib2.0-0 \
+    curl \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+
+# Копируем только файл зависимостей — не код.
+# WHY: Docker кеширует слои. Если requirements.base.txt не изменился,
+# следующий RUN pip install берётся из кеша — экономит 20+ минут сборки.
+COPY requirements.base.txt .
+
+# Устанавливаем тяжёлые зависимости
+# torch устанавливается первым — он самый большой (~2 GB), лучше упасть быстро
+# если версия несовместима, чем после установки всего остального.
+RUN pip install --no-cache-dir torch --index-url https://download.pytorch.org/whl/cpu \
+    && pip install --no-cache-dir -r requirements.base.txt
+
+# Прогреваем Docling — скачивает TableFormer модели в кеш внутри образа.
+# WHY делать это в base-образе а не при первом запуске:
+#   Без прогрева первый запуск контейнера скачивает ~1 GB моделей.
+#   В AWS Batch это добавляет 5-10 минут к каждому холодному старту.
+#   В base-образе модели скачиваются один раз и кешируются навсегда.
+RUN python -c "from docling.document_converter import DocumentConverter; print('[base] Docling models warmed up')"
+
+# Переменные окружения для корректной работы Python в контейнере
+ENV PYTHONIOENCODING=utf-8
+ENV PYTHONUTF8=1
+ENV PYTHONUNBUFFERED=1

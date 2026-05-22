@@ -1,0 +1,75 @@
+{
+  "document": {
+    "nazev_akce": "Neveřejná vrtaná studna",
+    "zpracovatel": "Ing. Zdeněk Formánek, Ing. Dalibor Slavík",
+    "spolecnost": "VODNÍ ZDROJE, a.s.",
+    "datum": "2025-11",
+    "typ_zpravy": "Projektová dokumentace"
+  },
+  "wells": [
+    {
+      "well_id": "VRCH1",
+      "typ_studny": "vrtaná",
+      "lokalita": "Praha - Ruzyně, p.p.č. 1300/30",
+      "hloubka_vrtu_m": 60.0,
+      "hloubka_vrtu_m_quote": "hloubka vrtů:\n60,0 m",
+      "vystroj_material": "PVC",
+      "vystroj_dimenze_mm": "160/6,7 mm",
+      "perforace_vypaznice": null,
+      "zhlavi_typ": "polozapuštěná",
+      "zhlavi_material": "betonová",
+      "narazena_hladina_m": null,
+      "narazena_hladina_m_quote": null,
+      "ustaljena_hladina_m": null,
+      "ustaljena_hladina_m_quote": null,
+      "doporucena_hloubka_cerpadla_m": null,
+      "doporucena_hloubka_cerpadla_m_quote": null,
+      "yields": {
+        "vydatnost_prumerna_ls": 0.024,
+        "vydatnost_prumerna_ls_quote": "Denní průměr\n2095\n2,095\n0,024",
+        "vydatnost_prumerna_m3_den": 2.095,
+        "vydatnost_prumerna_m3_den_quote": "Denní průměr\n2095\n2,095\n0,024",
+        "vydatnost_max_ls": 0.1,
+        "vydatnost_max_ls_quote": "Průměrné čerpané množství vody:\n0,024-0,1 l/s",
+        "vydatnost_max_m3_mes": 94.0,
+        "vydatnost_max_m3_mes_quote": "Měsíční max.\n94",
+        "vydatnost_max_m3_rok": 440.0,
+        "vydatnost_max_m3_rok_quote": "Roční max.\n440"
+      },
+      "pump_tests": [],
+      "geological_profile": []
+    },
+    {
+      "well_id": "VRCH2",
+      "typ_studny": "vrtaná",
+      "lokalita": "Praha - Ruzyně, p.p.č. 1300/30",
+      "hloubka_vrtu_m": 60.0,
+      "hloubka_vrtu_m_quote": "hloubka vrtů:\n60,0 m",
+      "vystroj_material": "PVC",
+      "vystroj_dimenze_mm": "160/6,7 mm",
+      "perforace_vypaznice": null,
+      "zhlavi_typ": "polozapuštěná",
+      "zhlavi_material": "betonová",
+      "narazena_hladina_m": null,
+      "narazena_hladina_m_quote": null,
+      "ustaljena_hladina_m": null,
+      "ustaljena_hladina_m_quote": null,
+      "doporucena_hloubka_cerpadla_m": null,
+      "doporucena_hloubka_cerpadla_m_quote": null,
+      "yields": {
+        "vydatnost_prumerna_ls": 0.024,
+        "vydatnost_prumerna_ls_quote": "Denní průměr\n2095\n2,095\n0,024",
+        "vydatnost_prumerna_m3_den": 2.095,
+        "vydatnost_prumerna_m3_den_quote": "Denní průměr\n2095\n2,095\n0,024",
+        "vydatnost_max_ls": 0.1,
+        "vydatnost_max_ls_quote": "Průměrné čerpané množství vody:\n0,024-0,1 l/s",
+        "vydatnost_max_m3_mes": 94.0,
+        "vydatnost_max_m3_mes_quote": "Měsíční max.\n94",
+        "vydatnost_max_m3_rok": 440.0,
+        "vydatnost_max_m3_rok_quote": "Roční max.\n440"
+      },
+      "pump_tests": [],
+      "geological_profile": []
+    }
+  ]
+}

@@ -1,0 +1,143 @@
+{
+  "document": {
+    "nazev_akce": "Přístavba pavilonu A v areálu Nemocnice Nymburk na pozemku parc. č. st. 320, k. ú. Nymburk Inženýrsko-geologický a hydrogeologický průzkum",
+    "zpracovatel": "Mgr. Miloš Klapka",
+    "spolecnost": "Geo Komplet",
+    "datum": "2022-01",
+    "typ_zpravy": "Závěrečná zpráva"
+  },
+  "wells": [
+    {
+      "well_id": "S-1",
+      "typ_studny": "vrtaná",
+      "lokalita": "obec Nymburk, okres Nymburk, Středočeský kraj",
+      "hloubka_vrtu_m": 2.05,
+      "hloubka_vrtu_m_quote": "sondy S-1 a S-2 ukončeny v hloubce 2,05 m a 2,65 m pod úrovní terénu.",
+      "vystroj_material": null,
+      "vystroj_dimenze_mm": null,
+      "perforace_vypaznice": null,
+      "zhlavi_typ": null,
+      "zhlavi_material": null,
+      "narazena_hladina_m": null,
+      "narazena_hladina_m_quote": null,
+      "ustaljena_hladina_m": null,
+      "ustaljena_hladina_m_quote": null,
+      "doporucena_hloubka_cerpadla_m": null,
+      "doporucena_hloubka_cerpadla_m_quote": null,
+      "yields": {
+        "vydatnost_prumerna_ls": null,
+        "vydatnost_prumerna_ls_quote": null,
+        "vydatnost_prumerna_m3_den": null,
+        "vydatnost_prumerna_m3_den_quote": null,
+        "vydatnost_max_ls": null,
+        "vydatnost_max_ls_quote": null,
+        "vydatnost_max_m3_mes": null,
+        "vydatnost_max_m3_mes_quote": null,
+        "vydatnost_max_m3_rok": null,
+        "vydatnost_max_m3_rok_quote": null
+      },
+      "pump_tests": [],
+      "geological_profile": [
+        {
+          "hloubka_od_m": 0.0,
+          "hloubka_do_m": 0.15,
+          "popis": "Zámková dlažba se štěrkovým podsypem",
+          "material_typ": "jiné"
+        },
+        {
+          "hloubka_od_m": 0.15,
+          "hloubka_do_m": 0.35,
+          "popis": "Navážka (RECENT): jílovitý štěrk, tvořen úlomky cihel a různorodých hornin o velikosti zrna 4-12 cm, konzistence výplně měkká",
+          "material_typ": "navážka"
+        },
+        {
+          "hloubka_od_m": 0.35,
+          "hloubka_do_m": 0.65,
+          "popis": "Deluviální sediment (KVARTÉR): jíl písčitý, barva světle hnědá, konzistence tuhá, penetrační odpor: Q = 150-200 kPa",
+          "material_typ": "jíl"
+        },
+        {
+          "hloubka_od_m": 0.65,
+          "hloubka_do_m": 1.85,
+          "popis": "Zpevněný sediment (KŘÍDA): písčitý slínovec zcela zvětralý do formy pevného písčitého jílu, barva světle šedá, horninu lze rýpat nehtem, místy s drobnými úlomky šedého slínovce, které lze drolit v ruce",
+          "material_typ": "jílovec"
+        },
+        {
+          "hloubka_od_m": 1.85,
+          "hloubka_do_m": 2.05,
+          "popis": "Zpevněný sediment (KŘÍDA): navětralý až zdravý písčitý slínovec, lze ho rozbíjet kladívkem, místy i rýpat nožem, barva na lomu šedá, vzdálenost diskontinuit < 60 mm, tence vrstevnatý o tloušťce lamin okolo 1-3 cm",
+          "material_typ": "slínovec"
+        }
+      ]
+    },
+    {
+      "well_id": "S-2",
+      "typ_studny": "vrtaná",
+      "lokalita": "obec Nymburk, okres Nymburk, Středočeský kraj",
+      "hloubka_vrtu_m": 2.65,
+      "hloubka_vrtu_m_quote": "sondy S-1 a S-2 ukončeny v hloubce 2,05 m a 2,65 m pod úrovní terénu.",
+      "vystroj_material": null,
+      "vystroj_dimenze_mm": null,
+      "perforace_vypaznice": null,
+      "zhlavi_typ": null,
+      "zhlavi_material": null,
+      "narazena_hladina_m": null,
+      "narazena_hladina_m_quote": null,
+      "ustaljena_hladina_m": null,
+      "ustaljena_hladina_m_quote": null,
+      "doporucena_hloubka_cerpadla_m": null,
+      "doporucena_hloubka_cerpadla_m_quote": null,
+      "yields": {
+        "vydatnost_prumerna_ls": null,
+        "vydatnost_prumerna_ls_quote": null,
+        "vydatnost_prumerna_m3_den": null,
+        "vydatnost_prumerna_m3_den_quote": null,
+        "vydatnost_max_ls": null,
+        "vydatnost_max_ls_quote": null,
+        "vydatnost_max_m3_mes": null,
+        "vydatnost_max_m3_mes_quote": null,
+        "vydatnost_max_m3_rok": null,
+        "vydatnost_max_m3_rok_quote": null
+      },
+      "pump_tests": [],
+      "geological_profile": [
+        {
+          "hloubka_od_m": 0.0,
+          "hloubka_do_m": 0.15,
+          "popis": "Zámková dlažba se štěrkovým podsypem",
+          "material_typ": "jiné"
+        },
+        {
+          "hloubka_od_m": 0.15,
+          "hloubka_do_m": 0.75,
+          "popis": "Navážka (RECENT): jílovitý štěrk, tvořen úlomky cihel a různorodých hornin o velikosti zrna 4-12 cm, konzistence výplně měkká",
+          "material_typ": "navážka"
+        },
+        {
+          "hloubka_od_m": 0.75,
+          "hloubka_do_m": 1.0,
+          "popis": "Deluviální sediment (KVARTÉR): jíl písčitý, barva světle hnědá, konzistence tuhá, penetrační odpor: Q = 150-200 kPa",
+          "material_typ": "jíl"
+        },
+        {
+          "hloubka_od_m": 1.0,
+          "hloubka_do_m": 1.95,
+          "popis": "Zpevněný sediment (KŘÍDA): písčitý slínovec zcela zvětralý do formy pevného písčitého jílu, barva světle šedá, horninu lze rýpat nehtem, místy s drobnými úlomky šedého slínovce, které lze drolit v ruce",
+          "material_typ": "jílovec"
+        },
+        {
+          "hloubka_od_m": 1.95,
+          "hloubka_do_m": 2.6,
+          "popis": "Zpevněný sediment (KŘÍDA): silně zvětralý písčitý slínovec, lze ho drolit v ruce, barva na lomu šedá, vzdálenost diskontinuit < 60 mm, tence vrstevnatý o tloušťce lamin okolo 1-3 cm",
+          "material_typ": "slínovec"
+        },
+        {
+          "hloubka_od_m": 2.6,
+          "hloubka_do_m": 2.65,
+          "popis": "Zpevněný sediment (KŘÍDA): navětralý až zdravý písčitý slínovec, lze ho rozbíjet kladívkem, místy i rýpat nožem, barva na lomu šedá, vzdálenost diskontinuit < 60 mm, tence vrstevnatý o tloušťce lamin okolo 1-3 cm",
+          "material_typ": "slínovec"
+        }
+      ]
+    }
+  ]
+}

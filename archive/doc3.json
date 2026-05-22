@@ -1,0 +1,245 @@
+{
+  "document": {
+    "nazev_akce": "Inženýrsko-geologický průzkum pro novostavbu obecního domu, rekonstrukci obecního úřadu a revitalizaci veřejných prostor Stránecká Zhoř",
+    "zpracovatel": "RNDr. Zbyněk Grünwald",
+    "spolecnost": "HIG geologická služba, spol. s r.o.",
+    "datum": "2024-05",
+    "typ_zpravy": "Závěrečná zpráva"
+  },
+  "wells": [
+    {
+      "well_id": "J1",
+      "typ_studny": "vrtaná",
+      "lokalita": "Stránecká Zhoř",
+      "hloubka_vrtu_m": 5.0,
+      "hloubka_vrtu_m_quote": "J1\n5,0 m\nvrtaná, jádrově TK\n156 mm",
+      "vystroj_material": null,
+      "vystroj_dimenze_mm": null,
+      "perforace_vypaznice": null,
+      "zhlavi_typ": null,
+      "zhlavi_material": null,
+      "narazena_hladina_m": "2,9",
+      "narazena_hladina_m_quote": "J1\n2,9 m p.t.",
+      "ustaljena_hladina_m": 1.9,
+      "ustaljena_hladina_m_quote": "J1\n1,9 m p.t.",
+      "doporucena_hloubka_cerpadla_m": null,
+      "doporucena_hloubka_cerpadla_m_quote": null,
+      "yields": {
+        "vydatnost_prumerna_ls": null,
+        "vydatnost_prumerna_ls_quote": null,
+        "vydatnost_prumerna_m3_den": null,
+        "vydatnost_prumerna_m3_den_quote": null,
+        "vydatnost_max_ls": null,
+        "vydatnost_max_ls_quote": null,
+        "vydatnost_max_m3_mes": null,
+        "vydatnost_max_m3_mes_quote": null,
+        "vydatnost_max_m3_rok": null,
+        "vydatnost_max_m3_rok_quote": null
+      },
+      "pump_tests": [],
+      "geological_profile": [
+        {
+          "hloubka_od_m": 0.0,
+          "hloubka_do_m": 0.4,
+          "popis": "Jíl písčitý: šedohnědé barvy, pevné konzistence, deluviální",
+          "material_typ": "hlína"
+        },
+        {
+          "hloubka_od_m": 0.4,
+          "hloubka_do_m": 1.5,
+          "popis": "Eluvium: syenitu, zcela zvětralá hornina na charakter hrubozrnného písku s úlomky, biotitická, barvy šedé, rezavé, ulehlý charakter, lze zatřídit jako zeminu třídy S3 S-F",
+          "material_typ": "písek"
+        },
+        {
+          "hloubka_od_m": 1.5,
+          "hloubka_do_m": 5.0,
+          "popis": "Syenit: mírně zvětralý, amfibolický, biotitický, charakter horninových úlomků šedé barvy, hrubozrnný, lze rozbít pouze kladivem",
+          "material_typ": "jiné"
+        }
+      ]
+    },
+    {
+      "well_id": "J2",
+      "typ_studny": "vrtaná",
+      "lokalita": "Stránecká Zhoř",
+      "hloubka_vrtu_m": 4.5,
+      "hloubka_vrtu_m_quote": "J2\n4,5 m\nvrtaná, jádrově TK\n156 mm",
+      "vystroj_material": null,
+      "vystroj_dimenze_mm": null,
+      "perforace_vypaznice": null,
+      "zhlavi_typ": null,
+      "zhlavi_material": null,
+      "narazena_hladina_m": "2,5",
+      "narazena_hladina_m_quote": "J2\n2,5 m p.t.",
+      "ustaljena_hladina_m": 1.5,
+      "ustaljena_hladina_m_quote": "J2\n1,5 m p.t.",
+      "doporucena_hloubka_cerpadla_m": null,
+      "doporucena_hloubka_cerpadla_m_quote": null,
+      "yields": {
+        "vydatnost_prumerna_ls": null,
+        "vydatnost_prumerna_ls_quote": null,
+        "vydatnost_prumerna_m3_den": null,
+        "vydatnost_prumerna_m3_den_quote": null,
+        "vydatnost_max_ls": null,
+        "vydatnost_max_ls_quote": null,
+        "vydatnost_max_m3_mes": null,
+        "vydatnost_max_m3_mes_quote": null,
+        "vydatnost_max_m3_rok": null,
+        "vydatnost_max_m3_rok_quote": null
+      },
+      "pump_tests": [],
+      "geological_profile": [
+        {
+          "hloubka_od_m": 0.0,
+          "hloubka_do_m": 0.15,
+          "popis": "Humózní hlína: hnědá, písčitá, s travním drnem, tuhé konzistence",
+          "material_typ": "hlína"
+        },
+        {
+          "hloubka_od_m": 0.15,
+          "hloubka_do_m": 1.0,
+          "popis": "Navážka: stavební suť převážně cihelného a betonového charakteru, prachovitá, ulehlá",
+          "material_typ": "navážka"
+        },
+        {
+          "hloubka_od_m": 1.0,
+          "hloubka_do_m": 1.5,
+          "popis": "Jíl písčitý: šedohnědé barvy, pevné konzistence, deluviální",
+          "material_typ": "hlína"
+        },
+        {
+          "hloubka_od_m": 1.5,
+          "hloubka_do_m": 3.3,
+          "popis": "Eluvium: syenitu, zcela zvětralá hornina na charakter hrubozrnného písku s úlomky, s hlinitou příměsí, biotitická, barvy šedé, rezavé, ulehlý charakter, lze zatřídit jako zeminu S4 SM nebo S3 S-F",
+          "material_typ": "písek"
+        },
+        {
+          "hloubka_od_m": 3.3,
+          "hloubka_do_m": 4.5,
+          "popis": "Syenit: mírně zvětralý, amfibolický, biotitický, charakter horninových úlomků šedé barvy, hrubozrnný, lze rozbít pouze kladivem",
+          "material_typ": "jiné"
+        }
+      ]
+    },
+    {
+      "well_id": "J3",
+      "typ_studny": "vrtaná",
+      "lokalita": "Stránecká Zhoř",
+      "hloubka_vrtu_m": 4.5,
+      "hloubka_vrtu_m_quote": "J3\n4,5 m\nvrtaná, jádrově TK\n156 mm",
+      "vystroj_material": null,
+      "vystroj_dimenze_mm": null,
+      "perforace_vypaznice": null,
+      "zhlavi_typ": null,
+      "zhlavi_material": null,
+      "narazena_hladina_m": "3,7",
+      "narazena_hladina_m_quote": "J3\n3,7 m p.t.",
+      "ustaljena_hladina_m": 3.1,
+      "ustaljena_hladina_m_quote": "J3\n3,1 m p.t.",
+      "doporucena_hloubka_cerpadla_m": null,
+      "doporucena_hloubka_cerpadla_m_quote": null,
+      "yields": {
+        "vydatnost_prumerna_ls": null,
+        "vydatnost_prumerna_ls_quote": null,
+        "vydatnost_prumerna_m3_den": null,
+        "vydatnost_prumerna_m3_den_quote": null,
+        "vydatnost_max_ls": null,
+        "vydatnost_max_ls_quote": null,
+        "vydatnost_max_m3_mes": null,
+        "vydatnost_max_m3_mes_quote": null,
+        "vydatnost_max_m3_rok": null,
+        "vydatnost_max_m3_rok_quote": null
+      },
+      "pump_tests": [],
+      "geological_profile": [
+        {
+          "hloubka_od_m": 0.0,
+          "hloubka_do_m": 0.1,
+          "popis": "Humózní hlína: hnědá, písčitá, s travním drnem, tuhé konzistence",
+          "material_typ": "hlína"
+        },
+        {
+          "hloubka_od_m": 0.1,
+          "hloubka_do_m": 1.7,
+          "popis": "Jíl písčitý: šedohnědé barvy, pevné konzistence, deluviální",
+          "material_typ": "hlína"
+        },
+        {
+          "hloubka_od_m": 1.7,
+          "hloubka_do_m": 3.7,
+          "popis": "Eluvium: syenitu, zcela zvětralá hornina na charakter hrubozrnného písku s úlomky horniny do 5 cm, s hlinitou příměsí, biotitická, barvy šedé, rezavé, ulehlý charakter, lze zatřídit jako zeminu S4 SM nebo S3 S-F",
+          "material_typ": "písek"
+        },
+        {
+          "hloubka_od_m": 3.7,
+          "hloubka_do_m": 4.5,
+          "popis": "Syenit: mírně zvětralý, amfibolický, biotitický, charakter horninových úlomků šedé barvy, hrubozrnný, lze rozbít pouze kladivem",
+          "material_typ": "jiné"
+        }
+      ]
+    },
+    {
+      "well_id": "J4",
+      "typ_studny": "vrtaná",
+      "lokalita": "Stránecká Zhoř",
+      "hloubka_vrtu_m": 3.0,
+      "hloubka_vrtu_m_quote": "J4\n3,0 m\nvrtaná, jádrově TK\n156 mm",
+      "vystroj_material": null,
+      "vystroj_dimenze_mm": null,
+      "perforace_vypaznice": null,
+      "zhlavi_typ": null,
+      "zhlavi_material": null,
+      "narazena_hladina_m": null,
+      "narazena_hladina_m_quote": null,
+      "ustaljena_hladina_m": null,
+      "ustaljena_hladina_m_quote": null,
+      "doporucena_hloubka_cerpadla_m": null,
+      "doporucena_hloubka_cerpadla_m_quote": null,
+      "yields": {
+        "vydatnost_prumerna_ls": null,
+        "vydatnost_prumerna_ls_quote": null,
+        "vydatnost_prumerna_m3_den": null,
+        "vydatnost_prumerna_m3_den_quote": null,
+        "vydatnost_max_ls": null,
+        "vydatnost_max_ls_quote": null,
+        "vydatnost_max_m3_mes": null,
+        "vydatnost_max_m3_mes_quote": null,
+        "vydatnost_max_m3_rok": null,
+        "vydatnost_max_m3_rok_quote": null
+      },
+      "pump_tests": [],
+      "geological_profile": [
+        {
+          "hloubka_od_m": 0.0,
+          "hloubka_do_m": 0.15,
+          "popis": "Humózní hlína: hnědá, písčitá, s travním drnem, tuhé konzistence",
+          "material_typ": "hlína"
+        },
+        {
+          "hloubka_od_m": 0.15,
+          "hloubka_do_m": 0.6,
+          "popis": "Jíl písčitý: šedohnědé barvy, pevné konzistence, deluviální",
+          "material_typ": "hlína"
+        },
+        {
+          "hloubka_od_m": 0.6,
+          "hloubka_do_m": 1.6,
+          "popis": "Eluvium: syenitu, zcela zvětralá hornina na charakter hrubozrnného slídnatého písku s úlomky, biotitická, barvy šedé, rezavé, ulehlý charakter, lze zatřídit jako zeminu S3 S-F",
+          "material_typ": "písek"
+        },
+        {
+          "hloubka_od_m": 1.6,
+          "hloubka_do_m": 2.2,
+          "popis": "Syenit: zvětralý na horninové úlomky, amfibolický, biotitický, šedé barvy, hrubozrnný, písčitý",
+          "material_typ": "jiné"
+        },
+        {
+          "hloubka_od_m": 2.2,
+          "hloubka_do_m": 3.0,
+          "popis": "Syenit: mírně zvětralý, amfibolický, biotitický, charakter horninových úlomků šedé barvy, hrubozrnný, lze rozbít pouze kladivem",
+          "material_typ": "jiné"
+        }
+      ]
+    }
+  ]
+}

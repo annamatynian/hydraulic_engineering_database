@@ -1,0 +1,83 @@
+# buildspec.yml — инструкция для AWS CodeBuild
+#
+# Запускается командой: aws codebuild start-build --project-name hydrodb-build
+# или автоматически через deploy.sh
+#
+# Логика сборки:
+#   1. Проверяем git diff: изменился ли Dockerfile.base или requirements.base.txt?
+#   2. Если да  → пересобираем base-образ (20-30 мин, ~6 GB)
+#   3. Если нет → пропускаем base, берём существующий из ECR (экономия времени)
+#   4. Всегда пересобираем app-образ (~2-3 мин, ~100 MB поверх base)
+#   5. Пушим app-образ в ECR
+#
+# Переменные окружения (задаются в CodeBuild проекте, не здесь):
+#   AWS_ACCOUNT_ID   — ID аккаунта AWS (12 цифр)
+#   AWS_DEFAULT_REGION — регион (eu-central-1)
+#   ECR_BASE_REPO    — имя ECR репозитория для base (hydrodb-base)
+#   ECR_APP_REPO     — имя ECR репозитория для app (hydrodb-app)
+
+version: 0.2
+
+phases:
+  pre_build:
+    commands:
+      # Авторизуемся в ECR
+      - echo "=== Авторизация в ECR ==="
+      - ECR_REGISTRY="${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_DEFAULT_REGION}.amazonaws.com"
+      - aws ecr get-login-password --region $AWS_DEFAULT_REGION | docker login --username AWS --password-stdin $ECR_REGISTRY
+
+      # Полные URI образов
+      - BASE_IMAGE="${ECR_REGISTRY}/${ECR_BASE_REPO}:latest"
+      - APP_IMAGE="${ECR_REGISTRY}/${ECR_APP_REPO}:latest"
+
+      # Проверяем нужна ли пересборка base-образа
+      # Сравниваем текущий коммит с предыдущим по двум файлам
+      - |
+        if git diff HEAD~1 HEAD --name-only 2>/dev/null | grep -qE "^(Dockerfile\.base|requirements\.base\.txt)$"; then
+          echo "=== Dockerfile.base или requirements.base.txt изменились — пересборка base ==="
+          REBUILD_BASE=true
+        else
+          echo "=== Base файлы не изменились — используем существующий base из ECR ==="
+          REBUILD_BASE=false
+        fi
+
+      # Если это первый коммит (нет HEAD~1) — всегда собираем base
+      - |
+        if ! git rev-parse HEAD~1 >/dev/null 2>&1; then
+          echo "=== Первый коммит — собираем base ==="
+          REBUILD_BASE=true
+        fi
+
+  build:
+    commands:
+      # Шаг 1: Base-образ (только если нужно)
+      - |
+        if [ "$REBUILD_BASE" = "true" ]; then
+          echo "=== Сборка base-образа (это займёт 20-30 минут) ==="
+          docker build -f Dockerfile.base -t $BASE_IMAGE .
+          echo "=== Push base-образа в ECR ==="
+          docker push $BASE_IMAGE
+        else
+          echo "=== Пропускаем сборку base — тянем существующий из ECR ==="
+          docker pull $BASE_IMAGE
+        fi
+
+      # Шаг 2: App-образ (всегда)
+      - echo "=== Сборка app-образа ==="
+      - docker build -f Dockerfile --build-arg ECR_BASE_URI=$ECR_REGISTRY -t $APP_IMAGE .
+
+      # Шаг 3: Push app-образа в ECR
+      - echo "=== Push app-образа в ECR ==="
+      - docker push $APP_IMAGE
+
+  post_build:
+    commands:
+      - echo "=== Сборка завершена ==="
+      - echo "Base image: $BASE_IMAGE"
+      - echo "App image:  $APP_IMAGE"
+      - |
+        if [ "$REBUILD_BASE" = "true" ]; then
+          echo "Base был пересобран"
+        else
+          echo "Base взят из кеша ECR"
+        fi

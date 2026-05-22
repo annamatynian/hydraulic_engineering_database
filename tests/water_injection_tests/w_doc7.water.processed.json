@@ -1,0 +1,39 @@
+{
+  "protokol": {
+    "cislo_protokolu": "430/2019",
+    "datum_vystaveni": "2019-07-01",
+    "datum_odberu": "2019-06-21",
+    "laborator": "Vodohospodářské inženýrské služby, a.s. Centrální laboratoře",
+    "zakaznik": "Zahrady Horová s.r.o",
+    "misto_odberu": "Z,Praha,Úřad vlády, park"
+  },
+  "samples": [
+    {
+      "sample_ref": "890",
+      "nazev_vzorku": null,
+      "datum_odberu": "2019-06-21",
+      "Ca_mg_l": null,
+      "Ca_mg_l_quote": null,
+      "Ca_klasifikace_rizika": null,
+      "Fe_mg_l": 0.85,
+      "Fe_mg_l_quote": "železo mg/l 0,14",
+      "Fe_klasifikace_rizika": "Nízká",
+      "Mn_mg_l": null,
+      "Mn_mg_l_quote": null,
+      "Mn_klasifikace_rizika": null,
+      "konduktivita_ms_m": 185.0,
+      "konduktivita_quote": "konduktivita mS/m 185,0",
+      "konduktivita_klasifikace": "Střední",
+      "koliformni_ktj_100ml": 200.0,
+      "koliformni_quote": "koliformní bakterie KTJ/100 ml >200",
+      "koliformni_klasifikace": "Nízká",
+      "ecoli_ktj_100ml": 200.0,
+      "ecoli_quote": "escherichia coli KTJ/100 ml >200",
+      "ecoli_klasifikace": "Nízká",
+      "tvrdost_mmol_l": 8.9,
+      "tvrdost_mmol_l_quote": "suma Ca a Mg mmol/l 8,9",
+      "tvrdost_dH": 49.84,
+      "klasifikace_tvrdosti": "Extrémně tvrdá"
+    }
+  ]
+}

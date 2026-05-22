@@ -1,0 +1,69 @@
+# config/thresholds.yaml
+# Версия: 1.0 | Дата: 2026-02-23
+#
+# Пороги физических ограничений и настройки пайплайна.
+# После калибровочного пилота (50-100 документов с ручной разметкой)
+# значения confidence_threshold обновляются здесь — не в коде.
+#
+# PIPELINE_PLAN.md, Раздел 2.2:
+#   "Порог не фиксирован — калибруется на пилоте.
+#    Без этого любое пороговое значение — угадывание."
+
+# ── Физические ограничения скважин (ČSN 75 5115) ─────────────────────────────
+borehole:
+  hloubka_vrtu_m_min: 0.1       # < 1.0 m — WARNING (зонды), не ошибка
+  hloubka_vrtu_m_warn: 1.0      # граница предупреждения
+  hloubka_vrtu_m_max: 1000.0    # > 1000 m — hard error
+
+# ── Физические ограничения дебитов ───────────────────────────────────────────
+yields:
+  vydatnost_max_m3_den: 50000.0  # физический предел для бытовых/пром. скважин
+
+# ── Физические ограничения испытаний ─────────────────────────────────────────
+pump_tests:
+  doba_zkousky_min_max: 14400    # макс. 10 суток = 14400 минут
+  cerpadlo_hloubka_m_max: 999.0  # не может быть глубже скважины
+
+# ── Confidence (MVP: поле зарезервировано, значения не используются) ──────────
+# Калибруется после пилота на реальных чешских документах.
+# PIPELINE_PLAN.md: "Начальная гипотеза: 0.90–0.92"
+# Текущее состояние: confidence не запрашивается у Gemini в MVP,
+#                   поле хранится как NULL в ExtractionHistory.
+confidence:
+  threshold: null                # null = не применяется в MVP
+  pilot_target_docs: 50          # минимум документов для калибровки
+  critical_fields:               # поля для будущего SelfCheckGPT
+    - hloubka_vrtu_m
+    - narazena_hladina_m
+    - ustaljena_hladina_m
+    - vydatnost_prumerna_m3_den
+    - vydatnost_max_m3_den
+    - cerpadlo_hloubka_m
+    - cerpadlo_prutok_m3_h
+
+# ── Настройки парсера ─────────────────────────────────────────────────────────
+parser:
+  preferred: "docling"           # docling | pymupdf | pdfminer
+  # Порядок fallback: docling → pymupdf → pdfminer
+  # Reducto исключён из MVP (облачный платный API)
+
+# ── Настройки LLM-провайдера ──────────────────────────────────────────────────
+# provider: "gemini" | "claude"  — переключатель модели
+# Gemini:  нужна переменная GEMINI_API_KEY
+# Claude:  нужна переменная ANTHROPIC_API_KEY
+provider: "gemini"
+
+gemini:
+  model: "gemini-2.5-flash"
+  max_retries: 3
+  retry_delay_s: 5
+
+claude:
+  model: "claude-sonnet-4-6"
+  max_tokens: 8096
+  max_retries: 3
+  retry_delay_s: 5
+
+# ── Версия пайплайна ──────────────────────────────────────────────────────────
+pipeline:
+  version: "1.0.0"

@@ -1,0 +1,66 @@
+# .dockerignore — исключаем из Docker build context всё что не нужно в образе.
+#
+# WHY важен .dockerignore:
+#   Docker отправляет весь build context на сборочный сервер (CodeBuild).
+#   Без .dockerignore data/ (~GB PDF и JSON) и .venv/ (~500 MB) попадают
+#   в context и многократно замедляют каждую сборку.
+
+# ── Секреты — никогда не должны попасть в образ ───────────────────────────────
+.env
+GEMINI API KEY.txt
+samconfig.toml
+
+# ── Данные — большие, не нужны в образе ──────────────────────────────────────
+data/
+db/
+Docs/
+
+# ── Python окружение — пересоздаётся внутри образа ───────────────────────────
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+*.egg-info/
+
+# ── Отладочные и временные скрипты ───────────────────────────────────────────
+check_*.py
+fix_*.py
+debug_*.py
+tmp_*.py
+find_*.py
+inspect_*.py
+migrate_*.py
+patch_*.py
+clear_*.py
+compare_*.py
+dedup_*.py
+reimport_*.py
+remove_*.py
+validate_json_vs_db.py
+extract_params.py
+read_*.py
+list_*.py
+merge_*.py
+_check_*.py
+_fix_*.py
+
+# ── Документация и отчёты — не нужны в образе ────────────────────────────────
+*.md
+*.txt
+*.xlsx
+technical report/
+archive/
+Hydraulic engineering database'2/
+tests/
+
+# ── OS и IDE ──────────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# ── AWS SAM артефакты ─────────────────────────────────────────────────────────
+.aws-sam/

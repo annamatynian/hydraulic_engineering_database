@@ -1,0 +1,39 @@
+{
+  "protokol": {
+    "cislo_protokolu": "707/25",
+    "datum_vystaveni": "2025-02-17",
+    "datum_odberu": "2025-01-27",
+    "laborator": "Vodotech, spol. s r.o. CENTRÁLNÍ LABORATOŘ",
+    "zakaznik": "SmVaK Ostrava a.s.",
+    "misto_odberu": "Brušperk, K náměstí 261, MŠ kuchyňka"
+  },
+  "samples": [
+    {
+      "sample_ref": "405",
+      "nazev_vzorku": null,
+      "datum_odberu": "2025-01-27",
+      "Ca_mg_l": 15.8,
+      "Ca_mg_l_quote": "Vápník\tmg/l\t15,80",
+      "Ca_klasifikace_rizika": "Nízká",
+      "Fe_mg_l": 0.02,
+      "Fe_mg_l_quote": "Železo\tmg/l\t0,02",
+      "Fe_klasifikace_rizika": "Nízká",
+      "Mn_mg_l": 0.0,
+      "Mn_mg_l_quote": "Mangan\tmg/l\t<0,010",
+      "Mn_klasifikace_rizika": "Nízká",
+      "konduktivita_ms_m": 12.0,
+      "konduktivita_quote": "Konduktivita\tmS/m\t12",
+      "konduktivita_klasifikace": "Nízká",
+      "koliformni_ktj_100ml": 0.0,
+      "koliformni_quote": "Koliformní bakterie\tKTJ/100ml\t0",
+      "koliformni_klasifikace": "Nízká",
+      "ecoli_ktj_100ml": 0.0,
+      "ecoli_quote": "Escherichia coli\tKTJ/100ml\t0",
+      "ecoli_klasifikace": "Nízká",
+      "tvrdost_mmol_l": 0.5,
+      "tvrdost_mmol_l_quote": "Tvrdost\tmmol/l\t0,50",
+      "tvrdost_dH": 2.8,
+      "klasifikace_tvrdosti": "Měkká"
+    }
+  ]
+}

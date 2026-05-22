@@ -1,0 +1,577 @@
+# template.yaml — AWS SAM шаблон для hydrodb pipeline
+#
+# Разворачивает:
+#   - S3 bucket (hydrodb-bucket) с lifecycle и event notifications
+#   - Lambda (триггер: S3 → Batch)
+#   - AWS Batch: compute environment + job queue + job definition
+#   - IAM роли для Lambda и Batch
+#   - CodeBuild проект для сборки Docker образов
+#
+# Деплой:
+#   bash deploy.sh
+#   или вручную: sam build && sam deploy
+#
+# Параметры (задаются при деплое или в samconfig.toml):
+#   EngineerEmail  — email инженера (Чехия)
+#   TomasEmail     — email Томаша (Колумбия)
+#   GeminiApiKeyArn — ARN секрета в Secrets Manager с GEMINI_API_KEY
+#   EcrAppImageUri — URI app-образа в ECR после первой сборки
+
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+
+Description: >
+  HydroLab pipeline — автоматическая обработка PDF протоколов анализа воды.
+  Инженер загружает PDF в S3, pipeline парсит через Gemini + Docling,
+  результаты (XLSX + вопросы) отправляются на email.
+
+# ── Параметры ──────────────────────────────────────────────────────────────────
+Parameters:
+
+  EngineerEmail:
+    Type: String
+    Description: Email инженера для получения результатов и вопросов (Чехия)
+
+  TomasEmail:
+    Type: String
+    Description: Email Томаша для tech-алертов (Колумбия)
+
+  GeminiApiKeyArn:
+    Type: String
+    Description: >
+      ARN секрета в AWS Secrets Manager содержащего GEMINI_API_KEY.
+      Создать: aws secretsmanager create-secret --name hydrodb/gemini-api-key
+               --secret-string '{"GEMINI_API_KEY":"your-key-here"}'
+
+  EcrAppImageUri:
+    Type: String
+    Description: >
+      URI Docker образа в ECR (hydrodb-app:latest).
+      Заполнить после первой сборки через buildspec.yml.
+      Формат: <account_id>.dkr.ecr.<region>.amazonaws.com/hydrodb-app:latest
+    Default: "PLACEHOLDER_FILL_AFTER_FIRST_BUILD"
+
+  BucketName:
+    Type: String
+    Default: hydrodb-bucket
+    Description: Имя S3 бакета (должно быть глобально уникальным)
+
+# ── Глобальные настройки Lambda ────────────────────────────────────────────────
+Globals:
+  Function:
+    Runtime: python3.11
+    Timeout: 30
+    MemorySize: 128
+    Environment:
+      Variables:
+        S3_BUCKET: !Ref BucketName
+        AWS_REGION_NAME: !Ref AWS::Region
+        NOTIFY_ENGINEER_EMAIL: !Ref EngineerEmail
+        NOTIFY_TOMAS_EMAIL: !Ref TomasEmail
+
+# ── Ресурсы ────────────────────────────────────────────────────────────────────
+Resources:
+
+  # ── S3 Bucket ────────────────────────────────────────────────────────────────
+  HydrodbBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Ref BucketName
+      # Структура prefix:
+      #   input/          ← инженер загружает PDF сюда
+      #   input/done/     ← PDF перемещается после обработки
+      #   processed/      ← *.water.processed.json
+      #   reports/water/  ← *.report.md, *.xlsx
+      LifecycleConfiguration:
+        Rules:
+          # Удаляем обработанные PDF через 30 дней
+          - Id: DeleteDonePdfs
+            Status: Enabled
+            Filter:
+              Prefix: input/done/
+            ExpirationInDays: 30
+          # Удаляем промежуточные JSON через 90 дней
+          - Id: DeleteProcessedJson
+            Status: Enabled
+            Filter:
+              Prefix: processed/
+            ExpirationInDays: 90
+      NotificationConfiguration:
+        LambdaConfigurations:
+          - Event: s3:ObjectCreated:Put
+            Filter:
+              S3Key:
+                Rules:
+                  - Name: prefix
+                    Value: input/
+                  - Name: suffix
+                    Value: .pdf
+            Function: !GetAtt TriggerFunction.Arn
+      CorsConfiguration:
+        CorsRules:
+          # WHY CORS: Web UI (S3 static hosting) делает PUT запросы напрямую в бакет
+          - AllowedHeaders: ["*"]
+            AllowedMethods: [GET, PUT, POST]
+            AllowedOrigins: ["*"]
+            MaxAge: 3600
+
+  # Разрешаем S3 вызывать Lambda
+  BucketLambdaPermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !GetAtt TriggerFunction.Arn
+      Action: lambda:InvokeFunction
+      Principal: s3.amazonaws.com
+      SourceArn: !GetAtt HydrodbBucket.Arn
+
+  # ── Lambda триггер ────────────────────────────────────────────────────────────
+  TriggerFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: hydrodb-trigger
+      CodeUri: src/
+      Handler: lambda_trigger.handler
+      Description: >
+        Получает S3 PutObject event → запускает AWS Batch job.
+        Время работы < 1 сек. Никакой бизнес-логики.
+      Role: !GetAtt LambdaRole.Arn
+      Environment:
+        Variables:
+          BATCH_JOB_QUEUE: !Ref BatchJobQueue
+          BATCH_JOB_DEFINITION: !Ref BatchJobDefinition
+
+  # ── Lambda: Presign URL ─────────────────────────────────────────────────────
+  PresignFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: hydrodb-presign
+      CodeUri: src/
+      Handler: lambda_presign.handler
+      Description: >
+        Генерирует S3 presigned PUT URL для Web UI.
+        Браузер загружает PDF напрямую в S3 — без лимита 6 MB API Gateway.
+      Role: !GetAtt LambdaRole.Arn
+      Events:
+        PresignPost:
+          Type: Api
+          Properties:
+            RestApiId: !Ref HydroApi
+            Path: /presign
+            Method: POST
+        PresignOptions:
+          Type: Api
+          Properties:
+            RestApiId: !Ref HydroApi
+            Path: /presign
+            Method: OPTIONS
+
+  # ── Lambda: GetStatus ─────────────────────────────────────────────────────────
+  StatusFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: hydrodb-status
+      CodeUri: src/
+      Handler: lambda_status.handler
+      Description: >
+        Возвращает статус обработки PDF по polling из Web UI.
+        Проверяет наличие файлов в S3 и возвращает presigned GET URL для XLSX.
+      Role: !GetAtt StatusLambdaRole.Arn
+      Events:
+        StatusGet:
+          Type: Api
+          Properties:
+            RestApiId: !Ref HydroApi
+            Path: /status
+            Method: GET
+        StatusOptions:
+          Type: Api
+          Properties:
+            RestApiId: !Ref HydroApi
+            Path: /status
+            Method: OPTIONS
+
+  # ── API Gateway ───────────────────────────────────────────────────────────────
+  HydroApi:
+    Type: AWS::Serverless::Api
+    Properties:
+      Name: hydrodb-api
+      StageName: prod
+      Cors:
+        AllowMethods: "'GET,POST,OPTIONS'"
+        AllowHeaders: "'Content-Type'"
+        AllowOrigin: "'*'"
+      Description: API для Web UI инженера (presign + status polling)
+
+  # ── IAM роль для Lambda ───────────────────────────────────────────────────────
+  LambdaRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: hydrodb-lambda-role
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+      Policies:
+        - PolicyName: hydrodb-lambda-policy
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              # Запуск Batch job
+              - Effect: Allow
+                Action: batch:SubmitJob
+                Resource:
+                  - !Ref BatchJobQueue
+                  - !Ref BatchJobDefinition
+
+  # ── IAM роль для StatusFunction (S3 read + presign) ─────────────────────
+  StatusLambdaRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: hydrodb-status-lambda-role
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+      Policies:
+        - PolicyName: hydrodb-status-policy
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              # Чтение файлов из processed/ и reports/water/ для polling
+              - Effect: Allow
+                Action:
+                  - s3:HeadObject
+                  - s3:GetObject
+                Resource: !Sub "arn:aws:s3:::${BucketName}/*"
+              - Effect: Allow
+                Action: s3:ListBucket
+                Resource: !Sub "arn:aws:s3:::${BucketName}"
+
+  # ── AWS Batch: Compute Environment ───────────────────────────────────────────
+  BatchComputeEnvironment:
+    Type: AWS::Batch::ComputeEnvironment
+    Properties:
+      ComputeEnvironmentName: hydrodb-compute
+      Type: MANAGED
+      State: ENABLED
+      ComputeResources:
+        Type: SPOT                    # Spot EC2 — дешевле обычного на 70%
+        AllocationStrategy: SPOT_CAPACITY_OPTIMIZED
+        MinvCpus: 0                   # 0 когда нет задач — не платим
+        MaxvCpus: 4                   # максимум 4 vCPU одновременно
+        DesiredvCpus: 0
+        InstanceTypes:
+          - t3.medium                 # 2 vCPU, 4 GB RAM — достаточно для Docling
+        Subnets:
+          - !Ref BatchSubnet
+        SecurityGroupIds:
+          - !Ref BatchSecurityGroup
+        InstanceRole: !GetAtt BatchInstanceProfile.Arn
+        SpotIamFleetRole: !GetAtt SpotFleetRole.Arn
+        Tags:
+          Project: hydrodb
+
+  # ── AWS Batch: Job Queue ──────────────────────────────────────────────────────
+  BatchJobQueue:
+    Type: AWS::Batch::JobQueue
+    Properties:
+      JobQueueName: hydrodb-queue
+      State: ENABLED
+      Priority: 1
+      ComputeEnvironmentOrder:
+        - Order: 1
+          ComputeEnvironment: !Ref BatchComputeEnvironment
+
+  # ── AWS Batch: Job Definition ─────────────────────────────────────────────────
+  BatchJobDefinition:
+    Type: AWS::Batch::JobDefinition
+    Properties:
+      JobDefinitionName: hydrodb-water-job
+      Type: container
+      ContainerProperties:
+        Image: !Ref EcrAppImageUri
+        Vcpus: 2
+        Memory: 3800              # MB — чуть меньше 4 GB для накладных расходов
+        JobRoleArn: !GetAtt BatchJobRole.Arn
+        # GEMINI_API_KEY читается из Secrets Manager в entrypoint
+        # Остальные переменные передаются напрямую
+        Environment:
+          - Name: S3_BUCKET
+            Value: !Ref BucketName
+          - Name: AWS_DEFAULT_REGION
+            Value: !Ref AWS::Region
+          - Name: NOTIFY_ENGINEER_EMAIL
+            Value: !Ref EngineerEmail
+          - Name: NOTIFY_TOMAS_EMAIL
+            Value: !Ref TomasEmail
+          - Name: GEMINI_API_KEY_SECRET_ARN
+            Value: !Ref GeminiApiKeyArn
+        # Монтируем /tmp для хранения скачанных PDF
+        MountPoints:
+          - ContainerPath: /tmp
+            ReadOnly: false
+            SourceVolume: tmp
+        Volumes:
+          - Name: tmp
+            Host:
+              SourcePath: /tmp
+      RetryStrategy:
+        # Повтор при прерывании Spot instance (exit code 1)
+        # НЕ повторяем при ошибках пайплайна (они уже залогированы)
+        Attempts: 2
+        EvaluateOnExit:
+          - OnExitCode: "1"
+            Action: RETRY
+          - OnStatusReason: "Host EC2*terminated"
+            Action: RETRY
+
+  # ── IAM роль для Batch job ────────────────────────────────────────────────────
+  BatchJobRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: hydrodb-batch-job-role
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: ecs-tasks.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: hydrodb-batch-job-policy
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              # S3: чтение input/, запись в processed/ и reports/
+              - Effect: Allow
+                Action:
+                  - s3:GetObject
+                  - s3:PutObject
+                  - s3:DeleteObject
+                  - s3:CopyObject
+                Resource: !Sub "arn:aws:s3:::${BucketName}/*"
+              - Effect: Allow
+                Action: s3:ListBucket
+                Resource: !Sub "arn:aws:s3:::${BucketName}"
+              # SES: отправка email
+              - Effect: Allow
+                Action: ses:SendEmail
+                Resource: "*"
+              # Secrets Manager: чтение GEMINI_API_KEY
+              - Effect: Allow
+                Action: secretsmanager:GetSecretValue
+                Resource: !Ref GeminiApiKeyArn
+
+  # ── IAM: Batch instance роль (EC2) ────────────────────────────────────────────
+  BatchInstanceRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: hydrodb-batch-instance-role
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: ec2.amazonaws.com
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AmazonEC2ContainerServiceforEC2Role
+
+  BatchInstanceProfile:
+    Type: AWS::IAM::InstanceProfile
+    Properties:
+      Roles:
+        - !Ref BatchInstanceRole
+
+  # ── IAM: Spot Fleet роль ──────────────────────────────────────────────────────
+  SpotFleetRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: hydrodb-spot-fleet-role
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: spotfleet.amazonaws.com
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AmazonEC2SpotFleetTaggingRole
+
+  # ── VPC: Subnet и Security Group для Batch ────────────────────────────────────
+  # WHY отдельный Subnet: Batch требует явного указания subnet.
+  # Используем default VPC — не создаём новый (лишние затраты).
+  BatchSubnet:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref BatchVpc
+      CidrBlock: 10.0.1.0/24
+      AvailabilityZone: !Select [0, !GetAZs ""]
+      MapPublicIpOnLaunch: true
+      Tags:
+        - Key: Name
+          Value: hydrodb-batch-subnet
+
+  BatchVpc:
+    Type: AWS::EC2::VPC
+    Properties:
+      CidrBlock: 10.0.0.0/16
+      EnableDnsHostnames: true
+      EnableDnsSupport: true
+      Tags:
+        - Key: Name
+          Value: hydrodb-vpc
+
+  BatchInternetGateway:
+    Type: AWS::EC2::InternetGateway
+
+  BatchVpcGatewayAttachment:
+    Type: AWS::EC2::VPCGatewayAttachment
+    Properties:
+      VpcId: !Ref BatchVpc
+      InternetGatewayId: !Ref BatchInternetGateway
+
+  BatchRouteTable:
+    Type: AWS::EC2::RouteTable
+    Properties:
+      VpcId: !Ref BatchVpc
+
+  BatchRoute:
+    Type: AWS::EC2::Route
+    DependsOn: BatchVpcGatewayAttachment
+    Properties:
+      RouteTableId: !Ref BatchRouteTable
+      DestinationCidrBlock: 0.0.0.0/0
+      GatewayId: !Ref BatchInternetGateway
+
+  BatchSubnetRouteTableAssociation:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties:
+      SubnetId: !Ref BatchSubnet
+      RouteTableId: !Ref BatchRouteTable
+
+  BatchSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: hydrodb Batch — исходящий трафик только
+      VpcId: !Ref BatchVpc
+      # Нет входящих правил — Batch job инициирует соединения сам
+      SecurityGroupEgress:
+        - IpProtocol: -1
+          CidrIp: 0.0.0.0/0
+
+  # ── CodeBuild проект для сборки Docker ────────────────────────────────────────
+  CodeBuildProject:
+    Type: AWS::CodeBuild::Project
+    Properties:
+      Name: hydrodb-build
+      Description: Сборка Docker образов hydrodb-base и hydrodb-app → ECR
+      ServiceRole: !GetAtt CodeBuildRole.Arn
+      Artifacts:
+        Type: NO_ARTIFACTS
+      Environment:
+        Type: LINUX_CONTAINER
+        ComputeType: BUILD_GENERAL1_LARGE   # 8 vCPU, 15 GB RAM — нужно для PyTorch
+        Image: aws/codebuild/standard:7.0
+        PrivilegedMode: true                # WHY: docker build требует privileged mode
+        EnvironmentVariables:
+          - Name: AWS_ACCOUNT_ID
+            Value: !Ref AWS::AccountId
+          - Name: AWS_DEFAULT_REGION
+            Value: !Ref AWS::Region
+          - Name: ECR_BASE_REPO
+            Value: hydrodb-base
+          - Name: ECR_APP_REPO
+            Value: hydrodb-app
+      Source:
+        Type: GITHUB
+        # TODO: заменить на реальный URL репозитория после создания
+        Location: https://github.com/PLACEHOLDER/hydraulic-engineering-database
+        BuildSpec: buildspec.yml
+      TimeoutInMinutes: 60
+
+  CodeBuildRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: hydrodb-codebuild-role
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: codebuild.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: hydrodb-codebuild-policy
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - ecr:GetAuthorizationToken
+                  - ecr:BatchCheckLayerAvailability
+                  - ecr:GetDownloadUrlForLayer
+                  - ecr:BatchGetImage
+                  - ecr:InitiateLayerUpload
+                  - ecr:UploadLayerPart
+                  - ecr:CompleteLayerUpload
+                  - ecr:PutImage
+                Resource: "*"
+              - Effect: Allow
+                Action:
+                  - logs:CreateLogGroup
+                  - logs:CreateLogStream
+                  - logs:PutLogEvents
+                Resource: "*"
+
+# ── Outputs ────────────────────────────────────────────────────────────────────
+Outputs:
+
+  BucketName:
+    Description: Имя S3 бакета — инженер загружает PDF сюда (prefix input/)
+    Value: !Ref HydrodbBucket
+
+  BucketConsoleUrl:
+    Description: Ссылка на S3 бакет в AWS Console
+    Value: !Sub "https://s3.console.aws.amazon.com/s3/buckets/${HydrodbBucket}"
+
+  LambdaFunction:
+    Description: Lambda триггер
+    Value: !GetAtt TriggerFunction.Arn
+
+  BatchJobQueue:
+    Description: ARN очереди AWS Batch
+    Value: !Ref BatchJobQueue
+
+  BatchJobDefinition:
+    Description: ARN job definition
+    Value: !Ref BatchJobDefinition
+
+  CodeBuildProject:
+    Description: Проект CodeBuild для сборки Docker образов
+    Value: !Ref CodeBuildProject
+
+  InstructionsForEngineer:
+    Description: Инструкция для инженера
+    Value: !Sub |
+      Загрузите PDF в S3 бакет: ${HydrodbBucket}
+      Prefix: input/
+      Результаты придут на email: ${EngineerEmail}
+
+  ApiEndpoint:
+    Description: URL API Gateway — вписать в CONFIG в web/index.html
+    Value: !Sub "https://${HydroApi}.execute-api.${AWS::Region}.amazonaws.com/prod"
+
+  WebsiteUrl:
+    Description: URL Web UI (после загрузки index.html через deploy.sh)
+    Value: !Sub "https://${HydrodbBucket}.s3-website.${AWS::Region}.amazonaws.com/web/index.html"

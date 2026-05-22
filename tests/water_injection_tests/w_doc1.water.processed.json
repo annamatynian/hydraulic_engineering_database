@@ -1,0 +1,39 @@
+{
+  "protokol": {
+    "cislo_protokolu": "PR2512139",
+    "datum_vystaveni": "2025-02-13",
+    "datum_odberu": "2025-02-06",
+    "laborator": "ALS Czech Republic, s.r.o.",
+    "zakaznik": "Profivoda s.r.o.",
+    "misto_odberu": "Zborovské náměstí, Kasárna T.G. Masaryka, Pardubice V, 530 02"
+  },
+  "samples": [
+    {
+      "sample_ref": "PR2512139-001",
+      "nazev_vzorku": "Surová voda",
+      "datum_odberu": "2025-02-06",
+      "Ca_mg_l": 171.0,
+      "Ca_mg_l_quote": "Ca mg/l 171",
+      "Ca_klasifikace_rizika": "Vysoká",
+      "Fe_mg_l": 0.0443,
+      "Fe_mg_l_quote": "Fe mg/l 0,0443",
+      "Fe_klasifikace_rizika": "Nízká",
+      "Mn_mg_l": 0.00762,
+      "Mn_mg_l_quote": "Mn mg/l 0,00762",
+      "Mn_klasifikace_rizika": "Nízká",
+      "konduktivita_ms_m": 141.0,
+      "konduktivita_quote": "elektrická konduktivita (25 °C) mS/m 141",
+      "konduktivita_klasifikace": "Střední",
+      "koliformni_ktj_100ml": 201.0,
+      "koliformni_quote": "koliformní bakterie KTJ/100ml >200",
+      "koliformni_klasifikace": "Nízká",
+      "ecoli_ktj_100ml": 0.0,
+      "ecoli_quote": "Escherichia coli KTJ/100ml 0",
+      "ecoli_klasifikace": "Nízká",
+      "tvrdost_mmol_l": 4.83,
+      "tvrdost_mmol_l_quote": "Tvrdost mmol/l 4,83",
+      "tvrdost_dH": 27.05,
+      "klasifikace_tvrdosti": "Velmi tvrdá"
+    }
+  ]
+}
